@@ -35,6 +35,23 @@ public interface ArceuusTimersConfig extends Config {
 		}
 	}
 
+	enum CooldownIconStyle {
+		DIMMED("Dimmed"),
+		DARK("Dark"),
+		COLOURED("Coloured");
+
+		private final String name;
+
+		CooldownIconStyle(String name) {
+			this.name = name;
+		}
+
+		@Override
+		public String toString() {
+			return name;
+		}
+	}
+
 	String GROUP = "arceuustimers";
 
 	@ConfigSection(
@@ -89,7 +106,8 @@ public interface ArceuusTimersConfig extends Config {
 			section = SECTION_DEATH_CHARGE,
 			keyName = DEATH_CHARGE_SMALL_ICON,
 			name = "Small Death Charge Icon",
-			description = "Use the small 24px sprite centred in the active Death Charge infobox instead of filling the box.",
+			description = "Use the small 24px sprite in the active Death Charge infobox instead of filling the box, the same size as the cooldown icon.<br>"
+					+ "It sits above the count like the cooldown icon when the boxes are stacked.",
 			position = 5
 	)
 	default boolean deathChargeSmallIcon() { return false; }
@@ -110,7 +128,7 @@ public interface ArceuusTimersConfig extends Config {
 			keyName = DEATH_CHARGE_COUNT_SUBSCRIPT,
 			name = "One Charge Icon",
 			description = "Only ever draw one icon on your character: a small '2' shows under its right side while you hold two charges and goes away when a charge is used. Turn off to stack a second offset icon instead.",
-			position = 4
+			position = 5
 	)
 	default boolean deathChargeCountSubscript() { return true; }
 
@@ -121,7 +139,7 @@ public interface ArceuusTimersConfig extends Config {
 			keyName = DEATH_CHARGE_TEXT_SIZE,
 			name = "Text Size",
 			description = "Size of the charge number, stacked player count and '?' drawn beside the on-player icon. The font follows the RuneLite infobox font setting.",
-			position = 5
+			position = 6
 	)
 	default int deathChargeTextSize() { return 16; }
 
@@ -131,7 +149,7 @@ public interface ArceuusTimersConfig extends Config {
 			keyName = DEATH_CHARGE_TEXT_COLOUR,
 			name = "Charge Text Colour",
 			description = "Colour of the charge number and '?' under the icon's right side.",
-			position = 6
+			position = 7
 	)
 	default Color deathChargeTextColour() { return new Color(0xE4E4E4); }
 
@@ -141,7 +159,7 @@ public interface ArceuusTimersConfig extends Config {
 			keyName = DEATH_CHARGE_COUNT_COLOUR,
 			name = "Player Count Colour",
 			description = "Colour of the stacked player count under the icon's left side.",
-			position = 7
+			position = 8
 	)
 	default Color deathChargeCountColour() { return new Color(0x9CFFDB); }
 
@@ -165,13 +183,23 @@ public interface ArceuusTimersConfig extends Config {
 	)
 	default boolean showDeathChargeOthers() { return true; }
 
+	String DEATH_CHARGE_PARTY_ONLY = "deathChargePartyOnly";
+	@ConfigItem(
+			section = SECTION_DEATH_CHARGE_PLAYER,
+			keyName = DEATH_CHARGE_PARTY_ONLY,
+			name = "Only Show In Party",
+			description = "Only draw Death Charge icons on players while you're in a RuneLite party.<br>Reposition Mode's preview still shows.",
+			position = 4
+	)
+	default boolean deathChargePartyOnly() { return false; }
+
 	String DEATH_CHARGE_ANCHOR = "deathChargeAnchor";
 	@ConfigItem(
 			section = SECTION_DEATH_CHARGE_PLAYER,
 			keyName = DEATH_CHARGE_ANCHOR,
 			name = "Icon Anchor Point",
 			description = "Where on your character the Death Charge icon is anchored.",
-			position = 8
+			position = 9
 	)
 	default DeathChargeAnchor deathChargeAnchor() { return DeathChargeAnchor.NECK; }
 
@@ -182,7 +210,7 @@ public interface ArceuusTimersConfig extends Config {
 			keyName = DEATH_CHARGE_SIZE_OFFSET,
 			name = "Size Offset",
 			description = "Grow or shrink the on-player icon by this many pixels.",
-			position = 9
+			position = 10
 	)
 	default int deathChargeSizeOffset() { return 0; }
 
@@ -193,7 +221,7 @@ public interface ArceuusTimersConfig extends Config {
 			keyName = DEATH_CHARGE_OFFSET_Y,
 			name = "Y-Offset",
 			description = "Vertical offset in pixels from the anchor point. Negative moves the icon up, positive down.",
-			position = 10
+			position = 11
 	)
 	default int deathChargeOffsetY() { return 0; }
 
@@ -204,7 +232,7 @@ public interface ArceuusTimersConfig extends Config {
 			keyName = DEATH_CHARGE_OFFSET_X,
 			name = "X-Offset",
 			description = "Horizontal offset in pixels from the anchor point. Negative moves the icon left, positive right.",
-			position = 11
+			position = 12
 	)
 	default int deathChargeOffsetX() { return 0; }
 
@@ -214,7 +242,7 @@ public interface ArceuusTimersConfig extends Config {
 			keyName = DEATH_CHARGE_REPOSITION,
 			name = "Reposition Mode",
 			description = "While on, a preview icon shows on your character and you can drag it with the left mouse button to position it. Shift-right-click the icon for reposition, reset and hide options.",
-			position = 12
+			position = 13
 	)
 	default boolean deathChargeReposition() { return false; }
 
@@ -384,6 +412,16 @@ public interface ArceuusTimersConfig extends Config {
 	)
 	default boolean spellbookSwapToggle() { return true; }
 
+	String SHOW_DEGRIME = "showDegrime";
+	@ConfigItem(
+			section = SECTION_OTHER,
+			keyName = SHOW_DEGRIME,
+			name = "Show Degrime Timer",
+			description = "Infobox counting down the 8 tick Degrime cast, so you know when to bank.",
+			position = 20
+	)
+	default boolean showDegrime() { return true; }
+
 	String MAIN_TEXT_COLOUR = "mainText";
 	@ConfigItem(
 			keyName = MAIN_TEXT_COLOUR,
@@ -420,14 +458,31 @@ public interface ArceuusTimersConfig extends Config {
 	)
 	default TextFormat textFormat() { return TextFormat.SECONDS; }
 
-	String DARK_DEATH_CHARGE_COOLDOWN = "darkDeathChargeCooldown";
+	String USE_RESOURCE_PACK_ICONS = "useResourcePackIcons";
 	@ConfigItem(
-			keyName = DARK_DEATH_CHARGE_COOLDOWN,
-			name = "Dark Cooldown Icons",
-			description = "Use blacked-out icons for the Death Charge, Shadow Veil and Ward of Arceuus cooldown timers, like the standard 'Timers' plugin.",
+			keyName = USE_RESOURCE_PACK_ICONS,
+			name = "Resource Pack Icons",
+			description = "Use the Arceuus spell icons from the Resource Packs plugin's active pack when it includes them.<br>"
+					+ "Needs 'Allow spells/prayers to be changed' enabled in the Resource Packs plugin.<br>"
+					+ "Impish and old thrall icons take priority over the pack when enabled.",
+			position = 31
+	)
+	default boolean useResourcePackIcons() { return false; }
+
+	//Old 'Dark Cooldown Icons' toggle, only read to carry it over to COOLDOWN_ICON_STYLE
+	String DARK_DEATH_CHARGE_COOLDOWN = "darkDeathChargeCooldown";
+
+	String COOLDOWN_ICON_STYLE = "cooldownIconStyle";
+	@ConfigItem(
+			keyName = COOLDOWN_ICON_STYLE,
+			name = "Cooldown Icons",
+			description = "Icon style for the Death Charge, Shadow Veil and Ward of Arceuus cooldown timers.<br>"
+					+ "Dimmed: darkened spell icons (default).<br>"
+					+ "Dark: blacked-out icons, like the standard 'Timers' plugin.<br>"
+					+ "Coloured: the full colour spell icons.",
 			position = 32
 	)
-	default boolean darkDeathChargeCooldown() { return false; }
+	default CooldownIconStyle cooldownIconStyle() { return CooldownIconStyle.DIMMED; }
 
 	String SEPARATE_INFOBOXES = "separateInfoboxes";
 	@ConfigItem(

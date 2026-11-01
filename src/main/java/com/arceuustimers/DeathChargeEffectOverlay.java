@@ -12,7 +12,6 @@ import net.runelite.client.ui.overlay.Overlay;
 import net.runelite.client.ui.overlay.OverlayLayer;
 import net.runelite.client.ui.overlay.OverlayPosition;
 import net.runelite.client.ui.overlay.OverlayUtil;
-import net.runelite.client.util.ImageUtil;
 import net.runelite.client.util.Text;
 
 import javax.inject.Inject;
@@ -58,11 +57,19 @@ public class DeathChargeEffectOverlay extends Overlay {
 		this.partyService = partyService;
 		setPosition(OverlayPosition.DYNAMIC);
 		setLayer(OverlayLayer.ABOVE_SCENE);
+		//Draw last so overlays that cut out the player model (Improved Tile Indicators) can't erase the icon
+		setPriority(PRIORITY_HIGHEST);
 	}
 
 	@Override
 	public Dimension render(Graphics2D graphics) {
 		if (!config.showDeathChargeOnPlayer() && !config.showDeathChargeParty() && !config.showDeathChargeOthers()) return null;
+		//Out of party with the party-only option the real icons hide, but Reposition Mode's preview still draws
+		boolean partyHidden = config.deathChargePartyOnly() && !partyService.isInParty();
+		if (partyHidden && !config.deathChargeReposition()) {
+			localIconBounds = null;
+			return null;
+		}
 
 		int size = Math.max(MIN_ICON_SIZE, BASE_ICON_SIZE + config.deathChargeSizeOffset());
 		if (icon == null || icon.getWidth() != size) icon = buildIcon(size);
@@ -72,11 +79,11 @@ public class DeathChargeEffectOverlay extends Overlay {
 
 		//Group active charges by tile so stacked players collapse into one icon
 		Map<WorldPoint, TileGroup> groups = new HashMap<>();
-		if (config.showDeathChargeOnPlayer() && local != null) {
+		if (!partyHidden && config.showDeathChargeOnPlayer() && local != null) {
 			int charges = client.getVarbitValue(VarbitID.ARCEUUS_DEATH_CHARGE_ACTIVE);
 			if (charges > 0) addEntry(groups, local, charges, false, true);
 		}
-		collectOtherPlayers(groups, local);
+		if (!partyHidden) collectOtherPlayers(groups, local);
 
 		for (TileGroup group : groups.values()) drawGroup(graphics, group);
 
@@ -233,18 +240,24 @@ public class DeathChargeEffectOverlay extends Overlay {
 		}
 	}
 
+	public void rebuildIcon() {
+		icon = null;
+	}
+
 	private BufferedImage buildIcon(int size) {
-		BufferedImage image = ImageUtil.loadImageResource(getClass(), "/death_charge_player_24.png");
+		BufferedImage image = plugin.resolveIcon("/death_charge_player_24.png");
 		if (image.getWidth() == size) return image;
 		return nearestNeighbour(image, size);
 	}
 
 	//Nearest neighbour keeps the pixel art crisp when resized
 	private static BufferedImage nearestNeighbour(BufferedImage source, int size) {
-		BufferedImage scaled = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
+		//Keep the aspect ratio in case a resource pack icon isn't square
+		int height = Math.max(1, source.getHeight() * size / source.getWidth());
+		BufferedImage scaled = new BufferedImage(size, height, BufferedImage.TYPE_INT_ARGB);
 		Graphics2D graphics = scaled.createGraphics();
 		graphics.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
-		graphics.drawImage(source, 0, 0, size, size, null);
+		graphics.drawImage(source, 0, 0, size, height, null);
 		graphics.dispose();
 		return scaled;
 	}

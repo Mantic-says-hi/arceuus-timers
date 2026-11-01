@@ -2,6 +2,7 @@ package com.arceuustimers;
 
 import com.arceuustimers.controllers.CorruptionController;
 import com.arceuustimers.controllers.DeathChargeController;
+import com.arceuustimers.controllers.DegrimeController;
 import com.arceuustimers.controllers.MarkController;
 import com.arceuustimers.controllers.SpellController;
 import com.arceuustimers.controllers.StandardController;
@@ -74,6 +75,11 @@ public enum ArceuusSpell {
 			null,
 			ArceuusTimersConfig.SHOW_MARK_OF_DARKNESS_COOLDOWN, ArceuusTimersConfig::showMarkCooldown,
 			StandardController::create),
+	//Just over 9 ticks so it shows 8 on the cast and 0 on the first tick a click registers
+	DEGRIME("/degrime.png", 5.45, "Degrime cast",
+			null,
+			ArceuusTimersConfig.SHOW_DEGRIME, ArceuusTimersConfig::showDegrime,
+			DegrimeController::new),
 	SPELLBOOK_SWAP("/sbs.png", 120, "",
 			VarbitID.LUNAR_SPELLBOOK_CHANGE,
 			ArceuusTimersConfig.SPELLBOOK_SWAP, ArceuusTimersConfig::spellbookSwapToggle,

@@ -59,7 +59,7 @@ public abstract class SpellController {
 	}
 
 	protected BufferedImage loadIcon() {
-		BufferedImage icon = ImageUtil.loadImageResource(getClass(), fileName);
+		BufferedImage icon = plugin.resolveIcon(fileName);
 		return darkenIcon ? ImageUtil.luminanceScale(icon, DARKEN_SCALE) : icon;
 	}
 

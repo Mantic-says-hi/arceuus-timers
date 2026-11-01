@@ -2,6 +2,7 @@ package com.arceuustimers;
 
 import com.arceuustimers.controllers.CorruptionController;
 import com.arceuustimers.controllers.DeathChargeController;
+import com.arceuustimers.controllers.DegrimeController;
 import com.arceuustimers.controllers.SpellController;
 import com.arceuustimers.controllers.StandardController;
 import com.arceuustimers.controllers.ThrallController;
@@ -20,9 +21,13 @@ import net.runelite.api.NPC;
 import net.runelite.api.MenuAction;
 import net.runelite.api.Player;
 import net.runelite.api.Point;
+import net.runelite.api.SpritePixels;
+import net.runelite.api.gameval.AnimationID;
 import net.runelite.api.gameval.SpotanimID;
+import net.runelite.api.gameval.SpriteID;
 import net.runelite.api.gameval.VarbitID;
 import net.runelite.api.events.ActorDeath;
+import net.runelite.api.events.AnimationChanged;
 import net.runelite.api.events.ChatMessage;
 import net.runelite.api.events.GameTick;
 import net.runelite.api.events.GraphicChanged;
@@ -44,9 +49,11 @@ import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
 import net.runelite.client.ui.overlay.OverlayManager;
 import net.runelite.client.ui.overlay.infobox.InfoBoxManager;
+import net.runelite.client.util.ImageUtil;
 import net.runelite.client.util.Text;
 
 import java.awt.Rectangle;
+import java.awt.image.BufferedImage;
 import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.HashMap;
@@ -83,6 +90,7 @@ public class ArceuusTimersPlugin extends Plugin {
 	};
 
 	private boolean impishThrall;
+	private int lastPackFingerprint;
 
 	private final List<MessageHandler> gameMessageHandlers = Arrays.asList(
 		new MessageHandler("You can only cast corruption spells every 30 seconds.", this::gameMessageCorrLockRelease),
@@ -98,6 +106,54 @@ public class ArceuusTimersPlugin extends Plugin {
 		"Lesser Corruption", () -> modifyCorruptionData("/lesser.png", "Lesser Corruption cooldown"),
 		"Sinister Offering", () -> modifyOfferingData("/sinister_offering.png", "Sinister Offering cooldown"),
 		"Demonic Offering", () -> modifyOfferingData("/demonic_offering.png", "Demonic Offering cooldown")
+	);
+
+	//Resource pack sprites keyed by the bundled icons they replace; imp and old icons stay bundled so those toggles beat the pack
+	private static final Map<String, Integer> PACK_SPRITES = ImmutableMap.<String, Integer>builder()
+		.put("/ghost.png", SpriteID.MagicNecroOn.RESURRECT_LESSER_GHOST)
+		.put("/skeleton.png", SpriteID.MagicNecroOn._24) //Resurrect lesser skeleton
+		.put("/zombie.png", SpriteID.MagicNecroOn._25) //Resurrect lesser zombie
+		.put("/thrall_cooldown.png", SpriteID.MagicNecroOn.RESURRECT_LESSER_GHOST)
+		.put("/death_charge.png", SpriteID.MagicNecroOn.DEATH_CHARGE)
+		.put("/death_charge_small.png", SpriteID.MagicNecroOn.DEATH_CHARGE)
+		.put("/death_charge_small_top.png", SpriteID.MagicNecroOn.DEATH_CHARGE)
+		.put("/death_charge_player_24.png", SpriteID.MagicNecroOn.DEATH_CHARGE)
+		.put("/death_charge_cooldown.png", SpriteID.MagicNecroOn.DEATH_CHARGE)
+		.put("/death_charge_cooldown_black.png", SpriteID.MagicNecroOn.DEATH_CHARGE)
+		.put("/ward.png", SpriteID.MagicNecroOn.WARD_OF_ARCEUUS)
+		.put("/ward_cooldown.png", SpriteID.MagicNecroOn.WARD_OF_ARCEUUS)
+		.put("/ward_cooldown_black.png", SpriteID.MagicNecroOn.WARD_OF_ARCEUUS)
+		.put("/shadow_veil.png", SpriteID.MagicNecroOn.SHADOW_VEIL)
+		.put("/shadow_veil_cooldown.png", SpriteID.MagicNecroOn.SHADOW_VEIL)
+		.put("/shadow_veil_cooldown_black.png", SpriteID.MagicNecroOn.SHADOW_VEIL)
+		.put("/vile_vigour.png", SpriteID.MagicNecroOn.VILE_VIGOUR)
+		.put("/greater.png", SpriteID.MagicNecroOn.GREATER_CORRUPTION)
+		.put("/lesser.png", SpriteID.MagicNecroOn.LESSER_CORRUPTION)
+		.put("/sinister_offering.png", SpriteID.MagicNecroOn.SINISTER_OFFERING)
+		.put("/demonic_offering.png", SpriteID.MagicNecroOn.DEMONIC_OFFERING)
+		.put("/lure.png", SpriteID.MagicNecroOn.DARK_LURE)
+		.put("/mark.png", SpriteID.MagicNecroOn.MARK_OF_DARKNESS)
+		.put("/degrime.png", SpriteID.MagicNecroOn.DEGRIME)
+		.put("/sbs.png", SpriteID.LunarMagicOn.SPELLBOOK_SWAP)
+		.build();
+
+	//Cooldown boxes dim the pack icon so they still read as cooldowns; the _black files black it out like the bundled ones
+	private static final Map<String, Float> PACK_LUMINANCE = ImmutableMap.<String, Float>builder()
+		.put("/thrall_cooldown.png", 0.5f)
+		.put("/death_charge_cooldown.png", 0.5f)
+		.put("/ward_cooldown.png", 0.5f)
+		.put("/shadow_veil_cooldown.png", 0.5f)
+		.put("/death_charge_cooldown_black.png", 0f)
+		.put("/ward_cooldown_black.png", 0f)
+		.put("/shadow_veil_cooldown_black.png", 0f)
+		.build();
+
+	//A pack's own disabled art is used for the dimmed cooldowns before falling back to dimming its icon
+	private static final Map<String, Integer> PACK_DISABLED_SPRITES = ImmutableMap.of(
+		"/thrall_cooldown.png", SpriteID.MagicNecroOff._23, //Resurrect lesser ghost
+		"/death_charge_cooldown.png", SpriteID.MagicNecroOff.DEATH_CHARGE_DISABLED,
+		"/ward_cooldown.png", SpriteID.MagicNecroOff.WARD_OF_ARCEUUS_DISABLED,
+		"/shadow_veil_cooldown.png", SpriteID.MagicNecroOff.SHADOW_VEIL_DISABLED
 	);
 
 	@Inject
@@ -142,10 +198,12 @@ public class ArceuusTimersPlugin extends Plugin {
 	protected void startUp() throws Exception {
 		createSpellControllers();
 		initialSpellVarbits();
+		migrateDarkCooldownIcons();
 		applyCooldownIcons();
 		applyDeathChargeIcon();
 		applyThrallCooldownIcon();
 		controllers.get(ArceuusSpell.MARK_COOLDOWN).setDarkenIcon(true);
+		deathChargeEffectOverlay.rebuildIcon();
 		overlayManager.add(deathChargeEffectOverlay);
 		//Register at the front to intercept the drag before the click reaches the game
 		mouseManager.registerMouseListener(0, deathChargeIconDrag);
@@ -190,6 +248,24 @@ public class ArceuusTimersPlugin extends Plugin {
 			if (controller.isActive()) controller.updateTime();
 		}
 		detectedDeathCharges.values().removeIf(detected -> detected.expiryTick <= client.getTickCount());
+		checkPackSprites();
+	}
+
+	//The Resource Packs plugin applies its overrides over several later frames, so poll for changes instead of chasing its config events
+	private void checkPackSprites() {
+		if (!config.useResourcePackIcons()) return;
+		int fingerprint = packSpritesFingerprint();
+		if (fingerprint == lastPackFingerprint) return;
+		lastPackFingerprint = fingerprint;
+		refreshAllIcons();
+	}
+
+	private int packSpritesFingerprint() {
+		int hash = 0;
+		Map<Integer, SpritePixels> overrides = client.getSpriteOverrides();
+		for (Integer spriteId : PACK_SPRITES.values()) hash = 31 * hash + System.identityHashCode(overrides.get(spriteId));
+		for (Integer spriteId : PACK_DISABLED_SPRITES.values()) hash = 31 * hash + System.identityHashCode(overrides.get(spriteId));
+		return hash;
 	}
 
 	@Subscribe
@@ -198,23 +274,31 @@ public class ArceuusTimersPlugin extends Plugin {
 
 		switch (event.getKey()) {
 			case ArceuusTimersConfig.SHOW_DEATH_CHARGE:
-				toggleDeathChargeBoxes();
+				applyOnClientThread(this::toggleDeathChargeBoxes);
 				return;
 			case ArceuusTimersConfig.STACK_DEATH_CHARGE:
-				updateDeathChargeBoxes();
+				applyOnClientThread(() -> {
+					applyDeathChargeIcon();
+					updateDeathChargeBoxes();
+				});
 				return;
-			case ArceuusTimersConfig.DARK_DEATH_CHARGE_COOLDOWN:
-				applyCooldownIcons();
+			case ArceuusTimersConfig.USE_RESOURCE_PACK_ICONS:
+				applyOnClientThread(this::refreshAllIcons);
+				return;
+			case ArceuusTimersConfig.COOLDOWN_ICON_STYLE:
+				applyOnClientThread(this::applyCooldownIcons);
 				return;
 			case ArceuusTimersConfig.DEATH_CHARGE_SMALL_ICON:
-				applyDeathChargeIcon();
+				applyOnClientThread(this::applyDeathChargeIcon);
 				return;
 			case ArceuusTimersConfig.IMPISH_THRALL_ICONS:
-				applyThrallIcon();
+				applyOnClientThread(this::applyThrallIcon);
 				return;
 			case ArceuusTimersConfig.OLD_THRALL_ICONS:
-				applyThrallIcon();
-				applyThrallCooldownIcon();
+				applyOnClientThread(() -> {
+					applyThrallIcon();
+					applyThrallCooldownIcon();
+				});
 				return;
 			case ArceuusTimersConfig.SHOW_SHADOW_VEIL:
 				if (!config.showShadowVeilCooldown() && !config.showShadowVeil()) {
@@ -282,22 +366,47 @@ public class ArceuusTimersPlugin extends Plugin {
 		deathCharge.setVisible(config.showDeathChargeActive());
 	}
 
-	private void applyCooldownIcons() {
-		boolean dark = config.darkDeathChargeCooldown();
-		applyCooldownIcon(ArceuusSpell.CHARGE_COOLDOWN, dark, "/death_charge_cooldown_black.png", "/death_charge_cooldown.png");
-		applyCooldownIcon(ArceuusSpell.SHADOW_COOLDOWN, dark, "/shadow_veil_cooldown_black.png", "/shadow_veil_cooldown.png");
-		applyCooldownIcon(ArceuusSpell.WARD_COOLDOWN, dark, "/ward_cooldown_black.png", "/ward_cooldown.png");
+	//Carry the old Dark Cooldown Icons toggle over to the Cooldown Icons style
+	private void migrateDarkCooldownIcons() {
+		String dark = configManager.getConfiguration(ArceuusTimersConfig.GROUP, ArceuusTimersConfig.DARK_DEATH_CHARGE_COOLDOWN);
+		if (dark == null) return;
+		if (Boolean.parseBoolean(dark)) configManager.setConfiguration(ArceuusTimersConfig.GROUP, ArceuusTimersConfig.COOLDOWN_ICON_STYLE, ArceuusTimersConfig.CooldownIconStyle.DARK);
+		configManager.unsetConfiguration(ArceuusTimersConfig.GROUP, ArceuusTimersConfig.DARK_DEATH_CHARGE_COOLDOWN);
 	}
 
-	private void applyCooldownIcon(ArceuusSpell spell, boolean dark, String darkFileName, String fileName) {
+	private void applyCooldownIcons() {
+		applyCooldownIcon(ArceuusSpell.CHARGE_COOLDOWN, "/death_charge_cooldown.png", "/death_charge_cooldown_black.png", "/death_charge_small_top.png");
+		applyCooldownIcon(ArceuusSpell.SHADOW_COOLDOWN, "/shadow_veil_cooldown.png", "/shadow_veil_cooldown_black.png", "/shadow_veil.png");
+		applyCooldownIcon(ArceuusSpell.WARD_COOLDOWN, "/ward_cooldown.png", "/ward_cooldown_black.png", "/ward.png");
+	}
+
+	private void applyCooldownIcon(ArceuusSpell spell, String fileName, String darkFileName, String colouredFileName) {
 		SpellController cooldown = controllers.get(spell);
-		cooldown.setFileName(dark ? darkFileName : fileName);
+		switch (config.cooldownIconStyle()) {
+			case DARK:
+				cooldown.setFileName(darkFileName);
+				break;
+			case COLOURED:
+				cooldown.setFileName(colouredFileName);
+				break;
+			case DIMMED:
+			default:
+				cooldown.setFileName(fileName);
+				break;
+		}
 		cooldown.refreshIcon();
 	}
 
 	private void applyDeathChargeIcon() {
 		SpellController charge = controllers.get(ArceuusSpell.CHARGE);
-		charge.setFileName(config.deathChargeSmallIcon() ? "/death_charge_small.png" : "/death_charge.png");
+		if (!config.deathChargeSmallIcon()) {
+			charge.setFileName("/death_charge.png");
+		} else if (config.stackDeathCharge()) {
+			//Stacked boxes show a count, so keep the small icon clear of it like the cooldown icon
+			charge.setFileName("/death_charge_small_top.png");
+		} else {
+			charge.setFileName("/death_charge_small.png");
+		}
 		charge.refreshIcon();
 	}
 
@@ -318,6 +427,44 @@ public class ArceuusTimersPlugin extends Plugin {
 		SpellController cooldown = controllers.get(ArceuusSpell.THRALL_COOLDOWN);
 		cooldown.setFileName(config.oldThrallIcons() ? "/thrall_cooldown_old.png" : "/thrall_cooldown.png");
 		cooldown.refreshIcon();
+	}
+
+	private void refreshAllIcons() {
+		applyCooldownIcons();
+		applyDeathChargeIcon();
+		applyThrallIcon();
+		applyThrallCooldownIcon();
+		for (SpellController controller : controllers.values()) controller.refreshIcon();
+		deathChargeEffectOverlay.rebuildIcon();
+	}
+
+	//Sprite overrides belong to the client thread; the guard is a best-effort skip for refreshes queued just before a shutdown
+	private void applyOnClientThread(Runnable apply) {
+		clientThread.invokeLater(() -> {
+			if (!controllers.isEmpty()) apply.run();
+		});
+	}
+
+	public BufferedImage resolveIcon(String fileName) {
+		if (config.useResourcePackIcons()) {
+			BufferedImage packIcon = packIcon(fileName);
+			if (packIcon != null) return packIcon;
+		}
+		return ImageUtil.loadImageResource(ArceuusTimersPlugin.class, fileName);
+	}
+
+	private BufferedImage packIcon(String fileName) {
+		Map<Integer, SpritePixels> overrides = client.getSpriteOverrides();
+		Integer disabledId = PACK_DISABLED_SPRITES.get(fileName);
+		SpritePixels disabled = disabledId == null ? null : overrides.get(disabledId);
+		if (disabled != null) return disabled.toBufferedImage();
+		Integer spriteId = PACK_SPRITES.get(fileName);
+		if (spriteId == null) return null;
+		SpritePixels pixels = overrides.get(spriteId);
+		if (pixels == null) return null;
+		BufferedImage icon = pixels.toBufferedImage();
+		Float luminance = PACK_LUMINANCE.get(fileName);
+		return luminance == null ? icon : ImageUtil.luminanceScale(icon, luminance);
 	}
 
 	@Subscribe
@@ -463,6 +610,20 @@ public class ArceuusTimersPlugin extends Plugin {
 				log.debug("ARCEUUS TIMERS - Chat message handled: {}", message);
 				return;
 			}
+		}
+	}
+
+	@Subscribe
+	public void onAnimationChanged(AnimationChanged event) {
+		if (event.getActor() != client.getLocalPlayer() || !config.showDegrime()) return;
+		DegrimeController degrime = (DegrimeController) controllers.get(ArceuusSpell.DEGRIME);
+		int animation = event.getActor().getAnimation();
+		if (animation == AnimationID.HUMAN_PREPARE_DEGRIME) {
+			degrime.windUp();
+		} else if (animation == AnimationID.HUMAN_SPELLCAST_DEGRIME) {
+			degrime.lockIn();
+		} else {
+			degrime.interrupt();
 		}
 	}
 

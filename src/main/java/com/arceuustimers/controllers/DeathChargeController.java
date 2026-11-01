@@ -128,6 +128,7 @@ public class DeathChargeController extends SpellController {
 	}
 
 	public void reCreate() {
+		stacked = plugin.getConfig().stackDeathCharge();
 		if (box == null && secondBox == null) return;
 		setVisible(true);
 	}

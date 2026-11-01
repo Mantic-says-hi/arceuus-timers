@@ -25,8 +25,8 @@ every visible detail.
 - An active Death Charge has no in-game timer, so only the cooldown is timed
 - Optional infobox for the active charge, and an infobox for the cooldown
 - **Stack Death Charge Boxes** combines the active charge infoboxes into one
-- **Small Icon** uses the small centred sprite in the active charge infobox instead of
-  filling the box
+- **Small Death Charge Icon** uses the small sprite in the active charge infobox instead of
+  filling the box, the same size as the cooldown icon
 
 ![charge](https://imgur.com/aKRhIaG.png)
 
@@ -40,6 +40,8 @@ every visible detail.
 - **Detect Other Casters** draws the icon on any player you *see* cast Death Charge, even if
   they aren't in your party or don't have the plugin. The count is a guess, shown with a `?`,
   and clears on a nearby kill or when the spell would expire.
+- **Only Show In Party** hides all on-player Death Charge icons while you're not in a
+  RuneLite party
 - Players stacked on one tile collapse into a single icon, with the number of casters shown
   under its left side
 - **Positioning** lets you anchor the icon to Head / Neck / Middle / Feet, adjust its placement with X/Y
@@ -59,11 +61,13 @@ every visible detail.
 - Demonic and Sinister Offering cooldown
 - Vile Vigour cooldown
 - Spellbook Swap, showing the time left to cast a swapped spell
+- Degrime, counting down its 8 tick cast so you know when to bank
 
 The RuneLite 'Timers' plugin doesn't track these at all. This plugin adds them:
 - Dark Lure cooldown
 - Demonic and Sinister Offering cooldown
 - Vile Vigour cooldown
+- Degrime cast
 
 ## Display options
 ### Timer text format
@@ -73,8 +77,15 @@ The RuneLite 'Timers' plugin doesn't track these at all. This plugin adds them:
     - Game ticks
 
 ### Icon style
-- **Dark Cooldown Icons** uses blacked-out icons for the Death Charge, Shadow Veil and
-  Ward of Arceuus cooldowns, matching the standard 'Timers' plugin
+- **Cooldown Icons** sets the style of the Death Charge, Shadow Veil and Ward of Arceuus
+  cooldown icons: Dimmed (default), Dark (blacked-out, matching the standard 'Timers' plugin)
+  or Coloured (the full colour spell icons)
+- **Resource Pack Icons** uses the Arceuus spell icons from the
+  [Resource Packs](https://github.com/melkypie/resource-packs) plugin's active pack when it
+  includes them ('Allow spells/prayers to be changed' must be enabled there). Dimmed cooldowns
+  use the pack's disabled spell icons when it has them. Spells the pack doesn't skin keep this
+  plugin's icons, and the impish and old thrall icons take priority over the pack when those
+  toggles are on
 
 ### Layout
 - **Separate Infoboxes** gives each timer its own group so they can be detached and positioned
