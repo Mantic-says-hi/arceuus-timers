@@ -57,16 +57,14 @@ public interface ArceuusTimersConfig extends Config {
 	@ConfigSection(
 			name = "Death Charge Infobox",
 			description = "Death Charge infobox timers.",
-			position = 1,
-			closedByDefault = true
+			position = 1
 	)
 	String SECTION_DEATH_CHARGE = "deathCharge";
 
 	@ConfigSection(
 			name = "Death Charge On Player",
 			description = "Death Charge icons drawn on players.",
-			position = 2,
-			closedByDefault = true
+			position = 2
 	)
 	String SECTION_DEATH_CHARGE_PLAYER = "deathChargePlayer";
 
@@ -76,7 +74,7 @@ public interface ArceuusTimersConfig extends Config {
 			keyName = SHOW_DEATH_CHARGE,
 			name = "Show Active Charge",
 			description = "Infobox for when Death Charge is active.",
-			position = 2
+			position = 1
 	)
 	default boolean showDeathChargeActive() { return true; }
 
@@ -86,7 +84,7 @@ public interface ArceuusTimersConfig extends Config {
 			keyName = SHOW_DEATH_CHARGE_COOLDOWN,
 			name = "Show Cooldown",
 			description = "Infobox with timer for Death Charge's cooldown.",
-			position = 3
+			position = 2
 	)
 	default boolean showDeathChargeCooldown() { return true; }
 
@@ -97,7 +95,7 @@ public interface ArceuusTimersConfig extends Config {
             keyName = STACK_DEATH_CHARGE,
             name = "Stack Death Charge Boxes",
             description = "Merges multiple Death Charge infoboxes into one when active.",
-            position = 4
+            position = 3
     )
     default boolean stackDeathCharge() { return false; }
 
@@ -108,7 +106,7 @@ public interface ArceuusTimersConfig extends Config {
 			name = "Small Death Charge Icon",
 			description = "Use the small 24px sprite in the active Death Charge infobox instead of filling the box, the same size as the cooldown icon.<br>"
 					+ "It sits above the count like the cooldown icon when the boxes are stacked.",
-			position = 5
+			position = 4
 	)
 	default boolean deathChargeSmallIcon() { return false; }
 
@@ -249,8 +247,7 @@ public interface ArceuusTimersConfig extends Config {
 	@ConfigSection(
 			name = "Resurrected Thralls",
 			description = "Thrall options.",
-			position = 5,
-			closedByDefault = true
+			position = 3
 	)
 	String SECTION_THRALL = "thrall";
 
@@ -260,7 +257,7 @@ public interface ArceuusTimersConfig extends Config {
 			keyName = SHOW_THRALL,
 			name = "Show Thrall Timer",
 			description = "Infobox with timer for Resurrected Thralls.",
-			position = 6
+			position = 1
 	)
 	default boolean showThrall() { return true; }
 
@@ -270,7 +267,7 @@ public interface ArceuusTimersConfig extends Config {
 			keyName = SHOW_THRALL_COOLDOWN,
 			name = "Show Cooldown",
 			description = "Infobox with timer for Resurrect Thrall cooldown.",
-			position = 7
+			position = 2
 	)
 	default boolean showThrallCooldown() { return true; }
 
@@ -280,7 +277,7 @@ public interface ArceuusTimersConfig extends Config {
 			keyName = IMPISH_THRALL_ICONS,
 			name = "Impish Thrall Icons",
 			description = "Use the impish icons when an impish thrall is resurrected. Turn off to keep the classic thrall icons.",
-			position = 8
+			position = 3
 	)
 	default boolean impishThrallIcons() { return true; }
 
@@ -290,15 +287,14 @@ public interface ArceuusTimersConfig extends Config {
 			keyName = OLD_THRALL_ICONS,
 			name = "Old Icons",
 			description = "Use the thrall and cooldown icons from before the 3.1 icon rework. Impish icons are unaffected.",
-			position = 9
+			position = 4
 	)
 	default boolean oldThrallIcons() { return false; }
 
 	@ConfigSection(
 			name = "Other Spells",
 			description = "Options for the less popular Arceuus Spells",
-			position = 8,
-			closedByDefault = true
+			position = 4
 	)
 	String SECTION_OTHER = "other";
 
@@ -308,7 +304,7 @@ public interface ArceuusTimersConfig extends Config {
 			keyName = SHOW_SHADOW_VEIL,
 			name = "Show Shadow Veil Timer",
 			description = "Infobox with timer for Shadow Veil spell.",
-			position = 9
+			position = 1
 	)
 	default boolean showShadowVeil() { return true; }
 
@@ -318,7 +314,7 @@ public interface ArceuusTimersConfig extends Config {
 			keyName = SHOW_SHADOW_VEIL_COOLDOWN,
 			name = "Show Shadow Veil Cooldown",
 			description = "Infobox with timer for Shadow Veil spell cooldown.",
-			position = 10
+			position = 2
 	)
 	default boolean showShadowVeilCooldown() { return true; }
 
@@ -328,7 +324,7 @@ public interface ArceuusTimersConfig extends Config {
 			keyName = SHOW_WARD_OF_ARCEUUS,
 			name = "Show Ward Of Arceuus Timer",
 			description = "Infobox with timer for Ward of Arceuus when active.",
-			position = 11
+			position = 3
 	)
 	default boolean showWardOfArceuus() { return true; }
 
@@ -338,7 +334,7 @@ public interface ArceuusTimersConfig extends Config {
 			keyName = SHOW_WARD_OF_ARCEUUS_COOLDOWN,
 			name = "Show Ward Of Arceuus Cooldown",
 			description = "Infobox with timer for Ward of Arceuus spell cooldown.",
-			position = 12
+			position = 4
 	)
 	default boolean showWardOfArceuusCooldown() { return true; }
 
@@ -348,7 +344,7 @@ public interface ArceuusTimersConfig extends Config {
 			keyName = SHOW_CORRUPTION_COOLDOWN,
 			name = "Show Corruption Cooldown",
 			description = "Infobox with timer for Lesser and Greater Corruption spells.",
-			position = 13
+			position = 5
 	)
 	default boolean showCorruptionCooldown() { return true; }
 
@@ -358,7 +354,7 @@ public interface ArceuusTimersConfig extends Config {
 			keyName = SHOW_DARK_LURE_COOLDOWN,
 			name = "Show Dark Lure Cooldown",
 			description = "Infobox with timer for Dark Lure spell.",
-			position = 14
+			position = 6
 	)
 	default boolean showDarkLureCooldown() { return true; }
 
@@ -368,7 +364,7 @@ public interface ArceuusTimersConfig extends Config {
 			keyName = SHOW_MARK_OF_DARKNESS,
 			name = "Show Mark of Darkness Timer",
 			description = "Infobox with timer for Mark of Darkness spell.",
-			position = 15
+			position = 7
 	)
 	default boolean showMarkTimer() { return true; }
 
@@ -378,7 +374,7 @@ public interface ArceuusTimersConfig extends Config {
 			keyName = SHOW_MARK_OF_DARKNESS_COOLDOWN,
 			name = "Show Mark of Darkness Cooldown",
 			description = "Infobox with timer for the cooldown after casting Mark of Darkness.",
-			position = 16
+			position = 8
 	)
 	default boolean showMarkCooldown() { return true; }
 
@@ -388,7 +384,7 @@ public interface ArceuusTimersConfig extends Config {
 			keyName = SHOW_OFFERINGS_COOLDOWN,
 			name = "Show Offering Cooldown",
 			description = "Infobox with timer for Demonic and Sinister Offering spells.",
-			position = 17
+			position = 9
 	)
 	default boolean showOfferingsCooldown() { return true; }
 
@@ -398,7 +394,7 @@ public interface ArceuusTimersConfig extends Config {
 			keyName = SHOW_VILE_VIGOUR_COOLDOWN,
 			name = "Show Vile Vigour Cooldown",
 			description = "Infobox with timer for Vile Vigour spell.",
-			position = 18
+			position = 10
 	)
 	default boolean showVileVigourCooldown() { return true; }
 
@@ -408,7 +404,7 @@ public interface ArceuusTimersConfig extends Config {
 			keyName = SPELLBOOK_SWAP,
 			name = "Spellbook Swap Timer",
 			description = "Show time left to cast a spell from the Lunar spell, Spellbook Swap.",
-			position = 19
+			position = 11
 	)
 	default boolean spellbookSwapToggle() { return true; }
 
@@ -418,54 +414,66 @@ public interface ArceuusTimersConfig extends Config {
 			keyName = SHOW_DEGRIME,
 			name = "Show Degrime Timer",
 			description = "Infobox counting down the 8 tick Degrime cast, so you know when to bank.",
-			position = 20
+			position = 12
 	)
 	default boolean showDegrime() { return true; }
 
+	@ConfigSection(
+			name = "General",
+			description = "Options for every infobox.",
+			position = 5
+	)
+	String SECTION_GENERAL = "general";
+
 	String MAIN_TEXT_COLOUR = "mainText";
 	@ConfigItem(
+			section = SECTION_GENERAL,
 			keyName = MAIN_TEXT_COLOUR,
 			name = "Text Colour",
 			description = "Change the text colour of the time remaining.",
-			position = 18
+			position = 1
 	)
 	default Color textColour() { return Color.PINK.brighter(); }
 
 	String LOW_TEXT_COLOUR = "lowTimeText";
 	@ConfigItem(
+			section = SECTION_GENERAL,
 			keyName = LOW_TEXT_COLOUR,
 			name = "Low Time Colour",
 			description = "Change text colour when the time remaining is low",
-			position = 19
+			position = 2
 	)
 	default Color lowTimeTextColour() { return Color.ORANGE; }
 
 	String ARCEUUS_BOX_PRIORITY = "arceuusBoxPriority";
 	@ConfigItem(
+			section = SECTION_GENERAL,
 			keyName = ARCEUUS_BOX_PRIORITY,
 			name = "Infobox Priority",
 			description = "Change the priority of the Infoboxes created by this plugin.",
-			position = 20
+			position = 3
 	)
 	default InfoBoxPriority arceuusBoxPriority() { return InfoBoxPriority.NONE; }
 
 	String TEXT_FORMAT = "textFormat";
 	@ConfigItem(
+			section = SECTION_GENERAL,
 			keyName = TEXT_FORMAT,
 			name = "Text Format",
 			description = "Choose the format for displaying time: seconds, minutes, or game ticks",
-			position = 21
+			position = 4
 	)
 	default TextFormat textFormat() { return TextFormat.SECONDS; }
 
 	String USE_RESOURCE_PACK_ICONS = "useResourcePackIcons";
 	@ConfigItem(
+			section = SECTION_GENERAL,
 			keyName = USE_RESOURCE_PACK_ICONS,
 			name = "Resource Pack Icons",
 			description = "Use the Arceuus spell icons from the Resource Packs plugin's active pack when it includes them.<br>"
 					+ "Needs 'Allow spells/prayers to be changed' enabled in the Resource Packs plugin.<br>"
 					+ "Impish and old thrall icons take priority over the pack when enabled.",
-			position = 31
+			position = 5
 	)
 	default boolean useResourcePackIcons() { return false; }
 
@@ -474,24 +482,26 @@ public interface ArceuusTimersConfig extends Config {
 
 	String COOLDOWN_ICON_STYLE = "cooldownIconStyle";
 	@ConfigItem(
+			section = SECTION_GENERAL,
 			keyName = COOLDOWN_ICON_STYLE,
 			name = "Cooldown Icons",
 			description = "Icon style for the Death Charge, Shadow Veil and Ward of Arceuus cooldown timers.<br>"
 					+ "Dimmed: darkened spell icons (default).<br>"
 					+ "Dark: blacked-out icons, like the standard 'Timers' plugin.<br>"
 					+ "Coloured: the full colour spell icons.",
-			position = 32
+			position = 6
 	)
 	default CooldownIconStyle cooldownIconStyle() { return CooldownIconStyle.DIMMED; }
 
 	String SEPARATE_INFOBOXES = "separateInfoboxes";
 	@ConfigItem(
+			section = SECTION_GENERAL,
 			keyName = SEPARATE_INFOBOXES,
 			name = "Separate Infoboxes",
 			description = "Give each timer its own infobox group so they can be detached and positioned individually.<br>"
 					+ "Off (default) keeps every timer in one group that detaches and moves together.<br>"
 					+ "Changing this applies to timers created afterwards, not ones already on screen.",
-			position = 33
+			position = 7
 	)
 	default boolean separateInfoboxes() { return false; }
 
